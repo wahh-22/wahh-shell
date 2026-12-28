@@ -7,7 +7,7 @@ A personal build of [Gentle Shell desktop](https://github.com/Gentleman-Programm
 ## What changes
 
 - **Blue Glitch** is one of the app's own animated themes, so it also moves on the phone.
-- **Name and icons**, on the Mac and on the phone.
+- **Name and icons**, on the Mac and on the phone, with a blue dragon where the app draws its rose.
 - **Updates** come from this repository's releases.
 
 The data folder and the programs keep their official names, so it opens with the settings, workspaces and sessions you already have. Only one of the two apps runs at a time.
@@ -25,7 +25,7 @@ The updater only compares versions. A change of ours alone doesn't show as an up
 | What | Where |
 | --- | --- |
 | Name | `NAME` in `scripts/apply.py` (also the `.app` path in the workflow) |
-| Icons | Files in `icons/desktop` and `icons/phone`, or `scripts/icons.py`, which draws them |
+| Icons and welcome banner | `scripts/icons.py` draws `icons/desktop`, `icons/phone` and `theme/banner.json`; the phone's small mark is `icons/mark.svg` |
 | Theme | `theme/` |
 
 Try it on this Mac (Rust, Xcode's command line tools and Node):
@@ -38,4 +38,4 @@ cd upstream && packaging/macos/bundle.sh aarch64-apple-darwin "$(sed 's/^v//' ..
 
 ## License
 
-[MIT](LICENSE), as the original.
+[MIT](LICENSE), as the original. The dragon is traced from Kali Linux's, a trademark of OffSec: it is here for personal use, isn't covered by that license and implies no affiliation.

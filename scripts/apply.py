@@ -6,6 +6,7 @@
 Every edit names the exact text it expects. If upstream changed it, this stops
 with the file and the text, so a release is never built half customized.
 """
+import json
 import re
 import shutil
 import sys
@@ -101,6 +102,24 @@ def name(root):
          ("const CACHE = 'gentle-shell-", "const CACHE = 'wahh-shell-", 1))
 
 
+def pictures(root):
+    """The dragon where the app draws the rose, the name in pixel letters
+    beside it, and blue where the banner is pink by default."""
+    art = json.loads((HERE / "theme/banner.json").read_text(encoding="utf-8"))
+    changes = []
+    for const, lines in art.items():
+        quoted = "".join(f"    {json.dumps(line, ensure_ascii=False)},\n" for line in lines)
+        block = re.compile(rf'(const {const}: &\[&str\] = &\[\n)(?:    ".*",\n)+(\];)')
+        changes.append((block, lambda m, quoted=quoted: m[1] + quoted + m[2], 1))
+    pink = "Self::Pink => (c(255, 118, 195), c(255, 118, 195), c(120, 45, 80))"
+    blue = "Self::Pink => (c(52, 122, 255), c(52, 122, 255), c(18, 44, 100))"
+    edit(root, "crates/app/src/shared/banner.rs", *changes, (pink, blue, 1))
+    # The phone's small mark, in single strokes.
+    mark = (HERE / "icons/mark.svg").read_text(encoding="utf-8").strip()
+    edit(root, "crates/server/web/index.html",
+         (re.compile(r'<symbol id="i-mark".*?</symbol>'), lambda _: mark, 1))
+
+
 def updater(root):
     edit(root, "crates/app/src/features/app_update/mod.rs",
          (f"https://github.com/{OFFICIAL_REPO}/releases", f"https://github.com/{REPO}/releases", 1))
@@ -124,7 +143,7 @@ def main():
     root = Path(sys.argv[1]).resolve()
     if not (root / "crates/app/Cargo.toml").is_file():
         sys.exit(f"{root} is not a gentle-shell-gpui checkout")
-    for step in (scene, name, updater, icons):
+    for step in (scene, name, pictures, updater, icons):
         step(root)
     if errors:
         sys.exit("Upstream changed what these edits rely on:\n- " + "\n- ".join(errors))
