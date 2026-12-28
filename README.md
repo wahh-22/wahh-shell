@@ -16,7 +16,7 @@ The data folder and the programs keep their official names, so it opens with the
 
 ## How it follows the official app
 
-Every hour, [a workflow](.github/workflows/release.yml) looks for a new official release. It downloads that code, applies [`scripts/apply.py`](scripts/apply.py), tests it, builds it and publishes it here under the same version. The app then shows its usual **Update** button.
+Twice an hour, [a workflow](.github/workflows/release.yml) looks for a new official release. It downloads that code, applies [`scripts/apply.py`](scripts/apply.py), tests it, builds it and publishes it here under the same version. The app then shows its usual **Update** button.
 
 If the official code changed something these edits rely on, nothing is published and an issue is opened. Fix `apply.py`, run the workflow by hand and close the issue.
 

@@ -1,11 +1,11 @@
-# Every hour: is there an official release wahh-shell hasn't been built from?
+# Twice an hour (GitHub skips some): is there an official release wahh-shell hasn't been built from?
 # Then apply the changes, test, build for Apple silicon and publish it under
 # the same version, where the app's own updater looks.
 name: Release
 
 on:
   schedule:
-    - cron: "23 * * * *"
+    - cron: "11,41 * * * *"
   workflow_dispatch:
     inputs:
       rebuild:
