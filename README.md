@@ -22,6 +22,8 @@ If the official code changed something these edits rely on, nothing is published
 
 The updater only compares versions. A change of ours alone doesn't show as an update: run the workflow with **rebuild** and install the `.dmg`.
 
+GitHub may skip its own schedule for a long time. [`scripts/update.sh`](scripts/update.sh) does the same check from a computer signed in with `gh`: a bot of the app runs it every day.
+
 ## Change something
 
 | What | Where |
