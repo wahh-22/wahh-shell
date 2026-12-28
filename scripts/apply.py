@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Turns a checkout of gentle-shell-gpui into wahh-shell.
+
+    scripts/apply.py <upstream checkout>
+
+Every edit names the exact text it expects. If upstream changed it, this stops
+with the file and the text, so a release is never built half customized.
+"""
+import re
+import shutil
+import sys
+from pathlib import Path
+
+NAME = "wahh-shell"
+BUNDLE_ID = "io.github.wahh-22.wahh-shell"
+REPO = "wahh-22/wahh-shell"
+OFFICIAL = "Gentle Shell"
+OFFICIAL_REPO = "Gentleman-Programming/gentle-shell-gpui"
+
+HERE = Path(__file__).resolve().parent.parent
+errors = []
+
+
+def edit(root, path, *changes):
+    """Each change is (pattern, replacement, times); a str pattern is literal,
+    and times None means one or more."""
+    file = root / path
+    if not file.is_file():
+        errors.append(f"{path}: the file is gone")
+        return
+    text = file.read_text(encoding="utf-8")
+    for pattern, new, times in changes:
+        if isinstance(pattern, str):
+            found = text.count(pattern)
+            changed = text.replace(pattern, new)
+            shown = pattern
+        else:
+            changed, found = pattern.subn(new, text)
+            shown = pattern.pattern
+        if found != times if times is not None else found == 0:
+            errors.append(f"{path}: expected {times or 'some'} of {shown!r}, found {found}")
+            continue
+        text = changed
+    file.write_text(text, encoding="utf-8")
+
+
+def one_more(match):
+    return f"{match[1]}{int(match[2]) + 1}{match[3]}"
+
+
+def scene(root):
+    """Blue Glitch among the app's own scenes: the phone only runs those."""
+    shutil.copy(HERE / "theme/blue-glitch.js", root / "crates/app/themes/scenes")
+    shutil.copy(HERE / "theme/blue-glitch.json", root / "crates/core/themes/examples")
+    app = "const SCENES: &[(&str, &str)] = &[\n"
+    edit(root, "crates/app/src/shared/backdrop/mod.rs",
+         (app, app + '    ("blue-glitch", include_str!("../../../themes/scenes/blue-glitch.js")),\n', 1))
+    # Upstream's tests want this list in alphabetical order.
+    aurora = '    ("aurora", include_str!("../../app/themes/scenes/aurora.js")),\n'
+    edit(root, "crates/server/src/scene.rs",
+         (aurora, aurora + aurora.replace("aurora", "blue-glitch"), 1),
+         (re.compile(r"(const SCENES: \[\(&str, &str\); )(\d+)(\])"), one_more, 1))
+    # Last of the examples, and one more of them for the tests that count.
+    last = re.compile(r"(pub const EXAMPLES: &\[&str\] = &\[\n(?:    include_str!.*\n)+)(\];)")
+    edit(root, "crates/core/src/theme.rs",
+         (last, r'\1    include_str!("../themes/examples/blue-glitch.json"),' + "\n" + r"\2", 1),
+         (re.compile(r"(assert_eq!\(examples\.len\(\), )(\d+)(\))"), one_more, 1))
+    edit(root, "crates/server/web/tests/sky.test.mjs",
+         (re.compile(r"(assert\.equal\(NAMES\.length, )(\d+)(\))"), one_more, 1))
+    edit(root, "crates/server/src/theme.rs",
+         (re.compile(r"(assert_eq!\(names\.len\(\), )(\d+)(\))"), one_more, 1))
+
+
+def name(root):
+    """What people see. The data folder and the programs keep their names:
+    the app, its server and Gentle Shell find each other by them."""
+    edit(root, "packaging/macos/Info.plist",
+         (OFFICIAL, NAME, None),
+         (re.compile(r"(<key>CFBundleIdentifier</key>\s*<string>)[^<]+"), rf"\g<1>{BUNDLE_ID}", 1))
+    edit(root, "packaging/macos/bundle.sh", (OFFICIAL, NAME, None))
+    edit(root, "crates/app/src/app/mod.rs",
+         (f'title: Some("{OFFICIAL}".into())', f'title: Some("{NAME}".into())', 1),
+         (f'name: "{OFFICIAL}".into()', f'name: "{NAME}".into()', 1))
+    edit(root, "crates/app/src/features/settings/pages/about.rs",
+         (f'section(IconName::Info, "{OFFICIAL}")', f'section(IconName::Info, "{NAME}")', 1))
+    for language in ("en", "es"):
+        edit(root, f"crates/core/locales/{language}.json",
+             (re.compile(rf'("menu\.quit": ".*){OFFICIAL}'), rf"\g<1>{NAME}", 1),
+             (f'"settings.nav.about.app": "{OFFICIAL} GPUI"', f'"settings.nav.about.app": "{NAME}"', 1))
+    web = "crates/server/web"
+    edit(root, f"{web}/index.html",
+         (f'content="{OFFICIAL}"', f'content="{NAME}"', 1),
+         (f"<title>{OFFICIAL}</title>", f"<title>{NAME}</title>", 1))
+    edit(root, f"{web}/manifest.webmanifest", (f'name": "{OFFICIAL}"', f'name": "{NAME}"', 2))
+    edit(root, f"{web}/app.js",
+         (f"'{OFFICIAL}'", f"'{NAME}'", None),
+         (f"· {OFFICIAL}`", f"· {NAME}`", None))
+    # Its own cache name, so a phone that had the official page drops its icons.
+    edit(root, f"{web}/sw.js",
+         (f"'{OFFICIAL}'", f"'{NAME}'", None),
+         ("const CACHE = 'gentle-shell-", "const CACHE = 'wahh-shell-", 1))
+
+
+def updater(root):
+    edit(root, "crates/app/src/features/app_update/mod.rs",
+         (f"https://github.com/{OFFICIAL_REPO}/releases", f"https://github.com/{REPO}/releases", 1))
+    edit(root, "crates/app/src/features/app_update/network.rs",
+         (f"https://api.github.com/repos/{OFFICIAL_REPO}/releases",
+          f"https://api.github.com/repos/{REPO}/releases", 1))
+
+
+def icons(root):
+    for folder, target in (("desktop", "packaging/icons"), ("phone", "crates/server/web")):
+        for file in sorted((HERE / "icons" / folder).iterdir()):
+            if not (root / target / file.name).is_file():
+                errors.append(f"{target}/{file.name}: upstream has no such icon any more")
+                continue
+            shutil.copy(file, root / target)
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    root = Path(sys.argv[1]).resolve()
+    if not (root / "crates/app/Cargo.toml").is_file():
+        sys.exit(f"{root} is not a gentle-shell-gpui checkout")
+    for step in (scene, name, updater, icons):
+        step(root)
+    if errors:
+        sys.exit("Upstream changed what these edits rely on:\n- " + "\n- ".join(errors))
+    print(f"{NAME}: applied")
+
+
+main()

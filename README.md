@@ -1,0 +1,41 @@
+# wahh-shell
+
+A personal build of [Gentle Shell desktop](https://github.com/Gentleman-Programming/gentle-shell-gpui) for Apple silicon. It follows the official releases by itself.
+
+> **Unofficial.** Not affiliated with or endorsed by Gentle Shell, whose name and logos are trademarks of Alan Buscaglia. Report problems with this build here, not there.
+
+## What changes
+
+- **Blue Glitch** is one of the app's own animated themes, so it also moves on the phone.
+- **Name and icons**, on the Mac and on the phone.
+- **Updates** come from this repository's releases.
+
+The data folder and the programs keep their official names, so it opens with the settings, workspaces and sessions you already have. Only one of the two apps runs at a time.
+
+## How it follows the official app
+
+Every hour, [a workflow](.github/workflows/release.yml) looks for a new official release. It downloads that code, applies [`scripts/apply.py`](scripts/apply.py), tests it, builds it and publishes it here under the same version. The app then shows its usual **Update** button.
+
+If the official code changed something these edits rely on, nothing is published and an issue is opened. Fix `apply.py`, run the workflow by hand and close the issue.
+
+The updater only compares versions. A change of ours alone doesn't show as an update: run the workflow with **rebuild** and install the `.dmg`.
+
+## Change something
+
+| What | Where |
+| --- | --- |
+| Name | `NAME` in `scripts/apply.py` (also the `.app` path in the workflow) |
+| Icons | Files in `icons/desktop` and `icons/phone`, or `scripts/icons.py`, which draws them |
+| Theme | `theme/` |
+
+Try it on this Mac (Rust, Xcode's command line tools and Node):
+
+```sh
+git clone --depth 1 --branch "$(cat LAST_BUILT)" https://github.com/Gentleman-Programming/gentle-shell-gpui upstream
+python3 scripts/apply.py upstream
+cd upstream && packaging/macos/bundle.sh aarch64-apple-darwin "$(sed 's/^v//' ../LAST_BUILT)"
+```
+
+## License
+
+[MIT](LICENSE), as the original.
