@@ -5,12 +5,13 @@ Personal, self-updating build of gentle-shell-gpui: patches only, public repo.
 - S1: "tener temas animados personalizados" on the phone (Blue Glitch).
 - S2: "quiero cambiar el icono de la app mobile y del escritorio".
 - S6: "quiero esto de logo e imagen": the dragon, as icons and inside the app; "usa solo el negro de fondo o sin fondo, y azul para el dragon, que sea solo contorno, no uses mas colores".
+- S7: a new session shows the dragon alone, "un poco mas grande, pero hacia arriba".
 - S3: "cambiar el nombre": "que sea wahh-shell".
 - S4: "que mi fork se actualice automaticamente cuando se actualice el original".
 - S5: the installed official app is not replaced until the user has tried the new one.
 
 ## Tasks
-- [ ] T1 S1-S3: edits, icons, local build and isolated check (inline)
+- [x] T1 S1-S3: edits, icons, local build and isolated check (inline)
 - [ ] T2 S4: workflow, public repository, first release (inline)
 
 ## Log
@@ -19,3 +20,5 @@ Personal, self-updating build of gentle-shell-gpui: patches only, public repo.
 - The first icons, a pixel W, were provisional.
 - L3: "no me gusta ese dragon, parece que lo hiciste con la imagen original. replicalo que usa solo el negro de fondo o sin fondo, y azul para el dragon, que sea solo contorno, no uses mas colores."
 - 16 and 32 px icons keep a filled shape: an outline has no room there.
+- L4: "muestrame como seria el dragon solo?" then "si, un poco mas grande, pero hacia arriba"
+- The user's banner.json hides the banner everywhere; wahh-shell ignores it for new sessions and never writes it.

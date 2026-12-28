@@ -69,8 +69,9 @@ def polygons():
         yield points
 
 
-def braille(rows=17, hollow=True):
-    """The dragon as the banner's braille art, all in one shade."""
+def braille(rows=51, hollow=True):
+    """The dragon as the banner's braille art, all in one shade: three
+    times finer than the rose, so its dots join into a line."""
     high = rows * 4
     unit = HIGH / (high - 2)
     wide = int(WIDE / unit) + 3
@@ -87,7 +88,7 @@ def braille(rows=17, hollow=True):
                 t = max(0, min(1, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy or 1)))
                 near = min(near, ((px - x1 - t * dx) ** 2 + (py - y1 - t * dy) ** 2) ** .5)
             inside = inside or within
-        return near < unit * .5 if hollow else inside or near < unit * .55
+        return near < unit * 1.1 if hollow else inside or near < unit * .55
 
     dots = {(x, y) for y in range(high) for x in range(wide)
             if lit(LEFT + (x - .5) * unit, TOP + (y - .5) * unit)}

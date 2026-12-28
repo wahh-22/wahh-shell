@@ -113,7 +113,19 @@ def pictures(root):
         changes.append((block, lambda m, quoted=quoted: m[1] + quoted + m[2], 1))
     pink = "Self::Pink => (c(255, 118, 195), c(255, 118, 195), c(120, 45, 80))"
     blue = "Self::Pink => (c(52, 122, 255), c(52, 122, 255), c(18, 44, 100))"
-    edit(root, "crates/app/src/shared/banner.rs", *changes, (pink, blue, 1))
+    edit(root, "crates/app/src/shared/banner.rs", *changes, (pink, blue, 1),
+         # Three times the rose's rows at half again its height, and no gap
+         # between dots.
+         ("let dot = scale / 2.0;", "let dot = scale / 4.0;", 1),
+         ("px((dot * 0.55).max(1.0))", "px(dot.max(1.0))", 2))
+    # A new session always shows the dragon alone, whatever banner.json says:
+    # that file is the terminal's too. What it grows, it takes from above.
+    edit(root, "crates/app/src/features/session/mod.rs",
+         ("banner: crate::shared::banner::read_config(&pi_rpc::resolve_homes().config),",
+          "banner: crate::shared::banner::BannerConfig { show_text_logo: false, ..Default::default() },", 1))
+    edit(root, "crates/app/src/features/session/view.rs",
+         (re.compile(r"\.pt\(rems\(80\. / 16\.\)\)(?=\s*\.child\(crate::shared::banner::banner\()"),
+          ".pt(rems((80. - 17. * scale) / 16.))", 1))
     # The phone's small mark, in single strokes.
     mark = (HERE / "icons/mark.svg").read_text(encoding="utf-8").strip()
     edit(root, "crates/server/web/index.html",

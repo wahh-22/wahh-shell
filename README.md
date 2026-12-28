@@ -7,7 +7,7 @@ A personal build of [Gentle Shell desktop](https://github.com/Gentleman-Programm
 ## What changes
 
 - **Blue Glitch** is one of the app's own animated themes, so it also moves on the phone.
-- **Name and icons**, on the Mac and on the phone, with a blue dragon where the app draws its rose.
+- **Name and icons**, on the Mac and on the phone, with a blue dragon where the app draws its rose. A new session always shows it, even when `banner.json` hides the terminal's banner.
 - **Updates** come from this repository's releases.
 
 The data folder and the programs keep their official names, so it opens with the settings, workspaces and sessions you already have. Only one of the two apps runs at a time.
