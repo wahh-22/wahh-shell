@@ -5,6 +5,10 @@
     scripts/bot.py leave     close the session of the check it is doing now
 
 A bot can't be edited, so `install` replaces it; its history goes with it.
+
+It uses the model of the Gentle Shell profile pinned to this clone, in
+.git/gentle-ai/profile-pin.json: `deepseek` here. So does any session opened
+in this folder.
 """
 import json
 import subprocess
