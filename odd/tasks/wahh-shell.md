@@ -4,7 +4,7 @@ Personal, self-updating build of gentle-shell-gpui: patches only, public repo.
 ## Specs
 - S1: "tener temas animados personalizados" on the phone (Blue Glitch).
 - S2: "quiero cambiar el icono de la app mobile y del escritorio".
-- S6: "quiero esto de logo e imagen": the neon blue dragon, as icons and inside the app.
+- S6: "quiero esto de logo e imagen": the dragon, as icons and inside the app; "usa solo el negro de fondo o sin fondo, y azul para el dragon, que sea solo contorno, no uses mas colores".
 - S3: "cambiar el nombre": "que sea wahh-shell".
 - S4: "que mi fork se actualice automaticamente cuando se actualice el original".
 - S5: the installed official app is not replaced until the user has tried the new one.
@@ -17,3 +17,5 @@ Personal, self-updating build of gentle-shell-gpui: patches only, public repo.
 - L1: "si, dale. que sea wahh-shell" (answer to the plan of a patches repository instead of a fork)
 - L2: "[Image #1] quiero esto de logo e imagen" (Kali dragon wallpaper, blue neon on black)
 - The first icons, a pixel W, were provisional.
+- L3: "no me gusta ese dragon, parece que lo hiciste con la imagen original. replicalo que usa solo el negro de fondo o sin fondo, y azul para el dragon, que sea solo contorno, no uses mas colores."
+- 16 and 32 px icons keep a filled shape: an outline has no room there.

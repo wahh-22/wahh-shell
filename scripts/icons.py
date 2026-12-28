@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HERE = ROOT / "icons"
 RENDER = Path(sys.argv[1]) / "packaging/icons/render.swift"
-BLUE, PALE, DARK, DEEP = "#347AFF", "#DBE9FF", "#101319", "#030409"
+BLUE, BLACK = "#347AFF", "#000000"  # nothing else is drawn
 
 DRAGON = [
     # Top wing, shoulder, neck, spikes, head, throat, body and both tails.
@@ -32,38 +32,23 @@ DRAGON = [
     "M544,566 C640,490 780,440 920,438 L927,456 C780,458 660,505 544,566 Z",
     "M1003,442 C1080,462 1140,500 1179,543 L1168,543 C1130,500 1080,465 1003,442 Z",
 ]
-EYE = (1187, 573)
 LEFT, TOP, WIDE, HIGH = 457, 338, 845, 629
 
 
 def dragon(size, width, line, color=BLUE):
-    """`line` is the outline's thickness in icon pixels; 0 is a plain shape."""
+    """The outline alone, `line` icon pixels thick; 0 is a plain shape."""
     scale = width / WIDE
     place = (f"translate({size / 2:.2f} {size / 2:.2f}) scale({scale:.5f}) "
              f"translate({-(LEFT + WIDE / 2)} {-(TOP + HIGH / 2)})")
     paths = "".join(f'<path d="{d}"/>' for d in DRAGON)
-
-    def layer(fill, fill_alpha, thick, alpha):
-        return (f'<g fill="{fill}" fill-opacity="{fill_alpha}" stroke="{color}" stroke-width="{thick / scale:.2f}" '
-                f'stroke-opacity="{alpha}" stroke-linejoin="round">{paths}</g>')
-
-    if not line:
-        body = layer(color, 1, size * .012, 1)
-    else:
-        # The neon's glow is wider and fainter strokes: no SVG filters, which
-        # AppKit doesn't draw.
-        glow = "".join(layer("none", 1, line * k, a) for k, a in ((7, .05), (5, .07), (3.4, .10), (2.2, .18)))
-        x, y = EYE
-        eye = "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{PALE}" fill-opacity="{a}"/>'
-                      for r, a in ((26, .12), (17, .25), (9, 1)))
-        body = glow + layer(color, .38, line, 1) + eye
-    return f'<g transform="{place}">{body}</g>'
+    thick = (line or size * .012) / scale
+    return (f'<g transform="{place}" fill="{"none" if line else color}" stroke="{color}" '
+            f'stroke-width="{thick:.2f}" stroke-linejoin="round">{paths}</g>')
 
 
 def svg(size, body):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" height="{size}">'
-            f'<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{DARK}"/>'
-            f'<stop offset="1" stop-color="{DEEP}"/></linearGradient></defs>{body}</svg>\n')
+            f'{body}</svg>\n')
 
 
 def polygons():
@@ -84,8 +69,8 @@ def polygons():
         yield points
 
 
-def braille(rows=17):
-    """The dragon as the banner's braille art, and each cell's shade."""
+def braille(rows=17, hollow=True):
+    """The dragon as the banner's braille art, all in one shade."""
     high = rows * 4
     unit = HIGH / (high - 2)
     wide = int(WIDE / unit) + 3
@@ -102,7 +87,7 @@ def braille(rows=17):
                 t = max(0, min(1, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy or 1)))
                 near = min(near, ((px - x1 - t * dx) ** 2 + (py - y1 - t * dy) ** 2) ** .5)
             inside = inside or within
-        return inside or near < unit * .55
+        return near < unit * .5 if hollow else inside or near < unit * .55
 
     dots = {(x, y) for y in range(high) for x in range(wide)
             if lit(LEFT + (x - .5) * unit, TOP + (y - .5) * unit)}
@@ -113,7 +98,7 @@ def braille(rows=17):
         for col in range((wide + 1) // 2):
             on = [i for i, (dx, dy) in enumerate(order) if (col * 2 + dx, row * 4 + dy) in dots]
             line += chr(0x2800 + sum(1 << i for i in on)) if on else " "
-            shade += str(min(8, 4 + len(on) // 2)) if on else " "
+            shade += "6" if on else " "
         art.append(line.rstrip())
         shades.append(shade.rstrip())
     return art, shades
@@ -169,8 +154,8 @@ def main():
 
         # macOS: an 824 px body in a 1024 canvas, as Apple's template. Small
         # sizes get a plain dragon: the outline would be a blur there.
-        body = '<rect x="100" y="100" width="824" height="824" rx="186" fill="url(#b)"/>'
-        for sizes, art in (((128, 256, 512, 1024), dragon(1024, 660, 7)), ((16, 32, 64), dragon(1024, 700, 0))):
+        body = f'<rect x="100" y="100" width="824" height="824" rx="186" fill="{BLACK}"/>'
+        for sizes, art in (((64, 128, 256, 512, 1024), dragon(1024, 680, 6)), ((16, 32), dragon(1024, 700, 0))):
             render(f"mac{sizes[0]}.svg", svg(1024, body + art), *((work / f"{s}.png", s) for s in sizes))
         iconset = work / "AppIcon.iconset"
         iconset.mkdir()
@@ -180,7 +165,7 @@ def main():
         subprocess.run(["iconutil", "--convert", "icns", "--output", str(desktop / "AppIcon.icns"), str(iconset)], check=True)
         shutil.copy(work / "512.png", desktop / "icon-512.png")
         # The phone cuts its own shape: full bleed, the dragon in the safe zone.
-        full = svg(512, '<rect width="512" height="512" fill="url(#b)"/>' + dragon(512, 370, 3.8))
+        full = svg(512, f'<rect width="512" height="512" fill="{BLACK}"/>' + dragon(512, 370, 3.6))
         (phone / "icon.svg").write_text(full)
         render("phone.svg", full, (phone / "icon-192.png", 192), (phone / "icon-512.png", 512))
         # Android draws the badge's shape in one color.
