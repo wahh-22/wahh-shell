@@ -12,7 +12,7 @@ Personal, self-updating build of gentle-shell-gpui: patches only, public repo.
 
 ## Tasks
 - [x] T1 S1-S3: edits, icons, local build and isolated check (inline)
-- [ ] T2 S4: workflow, public repository, first release (inline)
+- [x] T2 S4: workflow, public repository, first release (inline)
 
 ## Log
 - L1: "si, dale. que sea wahh-shell" (answer to the plan of a patches repository instead of a fork)
@@ -23,3 +23,4 @@ Personal, self-updating build of gentle-shell-gpui: patches only, public repo.
 - L4: "muestrame como seria el dragon solo?" then "si, un poco mas grande, pero hacia arriba"
 - The user's banner.json hides the banner everywhere; wahh-shell ignores it for new sessions and never writes it.
 - L5: "pero que sea mas nitido, el dragon se ve pixelado"
+- Release v0.1.40 verified after download: checksums, signature, dragon icon, Blue Glitch with its scene.
