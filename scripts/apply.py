@@ -192,11 +192,11 @@ def typing(root):
 
 
 def window(root):
-    """No close, minimize and zoom buttons on macOS. They stay in the window,
-    past its edge, so its shortcuts and the Window menu keep working."""
+    """No close, minimize and zoom buttons on macOS: its own title bar, which
+    holds them, is hidden. Only moved away, macOS puts them back at times."""
+    opened = "            move |window, cx| {\n                let workspace = cx.new(|cx| Workspace::new(folder"
     edit(root, "crates/app/src/app/mod.rs",
-         ("traffic_light_position: Some(point(px(14.), px(11.)))",
-          "traffic_light_position: Some(point(px(-200.), px(11.)))", 1))
+         (opened, opened.replace("{\n", "{\n                window.set_native_titlebar_visibility(false);\n", 1), 1))
     # The title bar starts where the buttons were.
     height = ".h(rems(TITLE_BAR_HEIGHT / 16.))\n                    .bg(gpui_kit::transparent_black())\n"
     edit(root, "crates/app/src/features/workspace/render.rs",
