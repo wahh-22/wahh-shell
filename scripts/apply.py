@@ -191,6 +191,18 @@ def typing(root):
          ('"No kisses while typing."', '"No glyphs while typing."', 1))
 
 
+def window(root):
+    """No close, minimize and zoom buttons on macOS. They stay in the window,
+    past its edge, so its shortcuts and the Window menu keep working."""
+    edit(root, "crates/app/src/app/mod.rs",
+         ("traffic_light_position: Some(point(px(14.), px(11.)))",
+          "traffic_light_position: Some(point(px(-200.), px(11.)))", 1))
+    # The title bar starts where the buttons were.
+    height = ".h(rems(TITLE_BAR_HEIGHT / 16.))\n                    .bg(gpui_kit::transparent_black())\n"
+    edit(root, "crates/app/src/features/workspace/render.rs",
+         (height, height + "                    .pl(px(12.))\n", 1))
+
+
 def updater(root):
     edit(root, "crates/app/src/features/app_update/mod.rs",
          (f"https://github.com/{OFFICIAL_REPO}/releases", f"https://github.com/{REPO}/releases", 1))
@@ -223,7 +235,7 @@ def main():
     root = Path(sys.argv[1]).resolve()
     if not (root / "crates/app/Cargo.toml").is_file():
         sys.exit(f"{root} is not a gentle-shell-gpui checkout")
-    for step in (scene, name, pictures, entrance, typing, updater, icons):
+    for step in (scene, name, pictures, entrance, typing, window, updater, icons):
         step(root)
     if errors:
         sys.exit("Upstream changed what these edits rely on:\n- " + "\n- ".join(errors))
