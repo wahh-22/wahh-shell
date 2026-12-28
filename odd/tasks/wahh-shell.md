@@ -6,6 +6,8 @@ Personal, self-updating build of gentle-shell-gpui: patches only, public repo.
 - S2: "quiero cambiar el icono de la app mobile y del escritorio".
 - S6: "quiero esto de logo e imagen": the dragon, as icons and inside the app; "usa solo el negro de fondo o sin fondo, y azul para el dragon, que sea solo contorno, no uses mas colores".
 - S7: a new session shows the dragon alone, "un poco mas grande, pero hacia arriba"; "que sea mas nitido" (smooth curves, no dots).
+- S8: "cambiar esa parte que dice SEXY y dejar ahi solo el dragon en grande".
+- S9: "los besos al escribir, quiero quitarlos y que salga letras como las que estan en el fondo animado".
 - S3: "cambiar el nombre": "que sea wahh-shell".
 - S4: "que mi fork se actualice automaticamente cuando se actualice el original".
 - S5: the installed official app is not replaced until the user has tried the new one.
@@ -24,3 +26,4 @@ Personal, self-updating build of gentle-shell-gpui: patches only, public repo.
 - The user's banner.json hides the banner everywhere; wahh-shell ignores it for new sessions and never writes it.
 - L5: "pero que sea mas nitido, el dragon se ve pixelado"
 - Release v0.1.40 verified after download: checksums, signature, dragon icon, Blue Glitch with its scene.
+- L6: "aun quiero hacer mas personalizaciones. quiero cambiar esa parte que dice SEXY y dejar ahi solo el dragon en grande. y los besos al escribir, quiero quitarlos y que salga letras como las que estan en el fondo animado."

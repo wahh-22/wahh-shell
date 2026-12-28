@@ -7,6 +7,7 @@ Everything comes from one outline, DRAGON, in the units of the wallpaper it
 was traced from.
 """
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -69,29 +70,52 @@ def rust(rows=51):
         lines = "".join(f"            [{', '.join(f'{v:.1f}' for v in c)}],\n" for c in curves)
         shapes.append(f"    (\n        [{start[0]:.1f}, {start[1]:.1f}],\n        &[\n{lines}        ],\n    ),\n")
     unit = HIGH / (rows * 4 - 2)
+    lengths = ", ".join(f"{sum(math.dist(a, b) for a, b in zip(shape, shape[1:] + shape[:1])):.1f}" for shape in polygons())
     return f'''/// The dragon's outline: where each shape starts, and its curves (two control
 /// points and the end). Written by wahh-shell's scripts/icons.py.
 #[allow(clippy::type_complexity)]
 const DRAGON: &[([f32; 2], &[[f32; 6]])] = &[
 {"".join(shapes)}];
+/// How long each shape's outline is.
+const DRAGON_LENGTHS: [f32; {len(DRAGON)}] = [{lengths}];
 /// The corner and the height of the box around it, as `ROSE` leaves it.
 const DRAGON_BOX: (f32, f32, f32) = ({LEFT - unit / 2:.3f}, {TOP - unit / 2:.3f}, {rows * 4 * unit:.3f});
 
 /// The dragon in one smooth line, `height` px tall, its box's corner at `left`, `top`.
 pub fn paint_dragon(window: &mut Window, left: f32, top: f32, height: f32, color: Hsla) {{
+    paint_dragon_drawn(window, left, top, height, color, 1.0);
+}}
+
+/// [`paint_dragon`] with only the first `drawn` (0..1) of each shape's outline.
+pub fn paint_dragon_drawn(
+    window: &mut Window,
+    left: f32,
+    top: f32,
+    height: f32,
+    color: Hsla,
+    drawn: f32,
+) {{
+    if drawn <= 0.0 {{
+        return;
+    }}
     let (x0, y0, high) = DRAGON_BOX;
     let k = height / high;
     let at = |x: f32, y: f32| point(px(left + (x - x0) * k), px(top + (y - y0) * k));
-    let mut line = PathBuilder::stroke(px((6.5 * k).max(1.0)));
-    for (start, curves) in DRAGON {{
+    let width = px((6.5 * k).max(1.0));
+    for ((start, curves), length) in DRAGON.iter().zip(DRAGON_LENGTHS) {{
+        let mut line = PathBuilder::stroke(width);
+        if drawn < 1.0 {{
+            let length = length * k;
+            line = line.dash_array(&[px(length * drawn), px(length * 2.0)]);
+        }}
         line.move_to(at(start[0], start[1]));
         for c in *curves {{
             line.cubic_bezier_to(at(c[4], c[5]), at(c[0], c[1]), at(c[2], c[3]));
         }}
         line.close();
-    }}
-    if let Ok(line) = line.build() {{
-        window.paint_path(line, color);
+        if let Ok(line) = line.build() {{
+            window.paint_path(line, color);
+        }}
     }}
 }}
 

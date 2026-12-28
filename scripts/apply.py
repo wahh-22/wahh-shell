@@ -147,6 +147,50 @@ def pictures(root):
          (re.compile(r'<symbol id="i-mark".*?</symbol>'), lambda _: mark, 1))
 
 
+def entrance(root):
+    """The dragon drawing itself, alone, instead of the kisses and the word."""
+    file = root / "crates/app/src/features/welcome/finale.rs"
+    text = file.read_text(encoding="utf-8") if file.is_file() else ""
+    # What the rest of the app uses of it.
+    for used in ("pub(super) const FINALE: Duration", "pub(super) const DISSOLVE: f32",
+                 "pub(super) fn render(config: BannerConfig) -> impl IntoElement"):
+        if used not in text:
+            errors.append(f"features/welcome/finale.rs: no {used!r} any more")
+    shutil.copy(HERE / "theme/finale.rs", file)
+
+
+def typing(root):
+    """Blue Glitch's glyphs rise from the caret instead of kisses."""
+    kisses = root / "crates/app/src/shared/kisses.rs"
+    if kisses.is_file():
+        with kisses.open("a", encoding="utf-8") as out:
+            out.write((HERE / "theme/glyphs.rs").read_text(encoding="utf-8"))
+    edit(root, "crates/app/src/features/session/view/composer.rs",
+         ("use crate::shared::kisses::{HEART, LIPS, noise, paint_sprite};",
+          "use crate::shared::kisses::{noise, paint_glyph};", 1),
+         ("move |_, _, window, _| {\n                    let mut flying = false;",
+          "move |_, _, window, cx| {\n                    let mut flying = false;", 1),
+         (re.compile(r"                        let dot = \(1\.1 \+ .*?\n                        \);\n(?=                    \}\n                    // Only the layer)", re.S),
+          """                        let tall = (11. + 4. * noise(i, 3)) * (0.5 + 0.5 * grow);
+                        let alpha = if age > 0.55 { (1. - age) / 0.45 } else { 1. };
+                        paint_glyph(window, cx, i, age, at, tall, ui::petal().opacity(alpha));
+""", 1))
+    words = {
+        "en": ("Typing kisses", "Typing glyphs", "Kisses float up", "Glyphs float up",
+               "No kisses while typing.", "No glyphs while typing."),
+        "es": ("Besos al escribir", "Letras al escribir", "Los besos suben", "Las letras suben",
+               "Sin besos al escribir.", "Sin letras al escribir."),
+    }
+    for language, (title, new_title, on, new_on, off, new_off) in words.items():
+        edit(root, f"crates/core/locales/{language}.json",
+             (f'typing_kisses": "{title}"', f'typing_kisses": "{new_title}"', 1),
+             (f'summary_auto": "{on}', f'summary_auto": "{new_on}', 1),
+             (f'summary_off": "{off}"', f'summary_off": "{new_off}"', 1))
+    edit(root, "crates/core/src/typing_kisses.rs",
+         ('"Kisses float up', '"Glyphs float up', 1),
+         ('"No kisses while typing."', '"No glyphs while typing."', 1))
+
+
 def updater(root):
     edit(root, "crates/app/src/features/app_update/mod.rs",
          (f"https://github.com/{OFFICIAL_REPO}/releases", f"https://github.com/{REPO}/releases", 1))
@@ -170,7 +214,7 @@ def main():
     root = Path(sys.argv[1]).resolve()
     if not (root / "crates/app/Cargo.toml").is_file():
         sys.exit(f"{root} is not a gentle-shell-gpui checkout")
-    for step in (scene, name, pictures, updater, icons):
+    for step in (scene, name, pictures, entrance, typing, updater, icons):
         step(root)
     if errors:
         sys.exit("Upstream changed what these edits rely on:\n- " + "\n- ".join(errors))
