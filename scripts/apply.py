@@ -206,6 +206,15 @@ def icons(root):
                 errors.append(f"{target}/{file.name}: upstream has no such icon any more")
                 continue
             shutil.copy(file, root / target)
+    # The layered icon, for the Dock to draw in the person's icon style. The
+    # .icns stays for a macOS that doesn't know it.
+    shutil.copy(HERE / "icons/Assets.car", root / "packaging/icons")
+    copy = 'cp packaging/icons/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"\n'
+    edit(root, "packaging/macos/bundle.sh",
+         (copy, copy + 'cp packaging/icons/Assets.car "$app/Contents/Resources/Assets.car"\n', 1))
+    icon = "\t<key>CFBundleIconFile</key>\n"
+    edit(root, "packaging/macos/Info.plist",
+         (icon, "\t<key>CFBundleIconName</key>\n\t<string>AppIcon</string>\n" + icon, 1))
 
 
 def main():

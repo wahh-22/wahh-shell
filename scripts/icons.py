@@ -213,6 +213,41 @@ def wordmark(text, lines=11):
     return out
 
 
+def mac_layers(work):
+    """The icon as Icon Composer keeps it, compiled: macOS then draws the
+    dragon in the person's own icon style (dark, clear or tinted) as it does
+    other apps' instead of guessing from a flat picture."""
+    icon = work / "AppIcon.icon"
+    (icon / "Assets").mkdir(parents=True)
+    # Without the squircle, which macOS cuts itself: the canvas is all body.
+    (icon / "Assets/dragon.svg").write_text(svg(1024, dragon(1024, 800, 11)))
+
+    def solid(color):
+        return {"solid": "srgb:" + ",".join(f"{int(color[i:i + 2], 16) / 255:.5f}" for i in (1, 3, 5)) + ",1.00000"}
+    (icon / "icon.json").write_text(json.dumps({
+        "fill-specializations": [{"value": solid(BLACK)}, {"appearance": "tinted", "value": "system-dark"}],
+        "groups": [{
+            "layers": [{
+                "name": "dragon",
+                "image-name": "dragon.svg",
+                "glass": False,
+                # A tint takes its strength from the lightness: white is all of it.
+                "fill-specializations": [{"value": solid(BLUE)}, {"appearance": "tinted", "value": solid("#FFFFFF")}],
+            }],
+            "shadow": {"kind": "none", "opacity": 0},
+            "translucency": {"enabled": False, "value": 0},
+        }],
+        "supported-platforms": {"squares": ["macOS"]},
+    }, indent=2))
+    out = work / "compiled"
+    out.mkdir()
+    subprocess.run(["xcrun", "actool", str(icon), "--compile", str(out), "--app-icon", "AppIcon",
+                    "--platform", "macosx", "--target-device", "mac", "--minimum-deployment-target", "11.0",
+                    "--output-partial-info-plist", str(out / "partial.plist"),
+                    "--errors", "--warnings", "--output-format", "human-readable-text"], check=True)
+    return out / "Assets.car"
+
+
 def main():
     desktop, phone = HERE / "desktop", HERE / "phone"
     desktop.mkdir(exist_ok=True)
@@ -236,6 +271,7 @@ def main():
             shutil.copy(work / f"{s * 2}.png", iconset / f"icon_{s}x{s}@2x.png")
         subprocess.run(["iconutil", "--convert", "icns", "--output", str(desktop / "AppIcon.icns"), str(iconset)], check=True)
         shutil.copy(work / "512.png", desktop / "icon-512.png")
+        shutil.copy(mac_layers(work), HERE / "Assets.car")
         # The phone cuts its own shape: full bleed, the dragon in the safe zone.
         full = svg(512, f'<rect width="512" height="512" fill="{BLACK}"/>' + dragon(512, 370, 3.6))
         (phone / "icon.svg").write_text(full)

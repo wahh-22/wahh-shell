@@ -26,7 +26,7 @@ The updater only compares versions. A change of ours alone doesn't show as an up
 | What | Where |
 | --- | --- |
 | Name | `NAME` in `scripts/apply.py` (also the `.app` path in the workflow) |
-| Icons and welcome banner | `scripts/icons.py` draws `icons/desktop`, `icons/phone`, `theme/banner.json` and `theme/dragon.rs`; the phone's small mark is `icons/mark.svg` |
+| Icons and welcome banner | `scripts/icons.py` draws `icons/desktop`, `icons/Assets.car` (the Dock's, in your icon style; needs Xcode 26 or newer), `icons/phone`, `theme/banner.json` and `theme/dragon.rs`; the phone's small mark is `icons/mark.svg` |
 | Theme | `theme/` |
 
 Try it on this Mac (Rust, Xcode's command line tools and Node):
