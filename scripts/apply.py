@@ -106,6 +106,7 @@ def pictures(root):
     """The dragon where the app draws the rose, the name in pixel letters
     beside it, and blue where the banner is pink by default."""
     art = json.loads((HERE / "theme/banner.json").read_text(encoding="utf-8"))
+    dragon = (HERE / "theme/dragon.rs").read_text(encoding="utf-8")
     changes = []
     for const, lines in art.items():
         quoted = "".join(f"    {json.dumps(line, ensure_ascii=False)},\n" for line in lines)
@@ -114,10 +115,24 @@ def pictures(root):
     pink = "Self::Pink => (c(255, 118, 195), c(255, 118, 195), c(120, 45, 80))"
     blue = "Self::Pink => (c(52, 122, 255), c(52, 122, 255), c(18, 44, 100))"
     edit(root, "crates/app/src/shared/banner.rs", *changes, (pink, blue, 1),
-         # Three times the rose's rows at half again its height, and no gap
-         # between dots.
+         # Half again the rose's height, from art with three times its rows.
          ("let dot = scale / 2.0;", "let dot = scale / 4.0;", 1),
-         ("px((dot * 0.55).max(1.0))", "px(dot.max(1.0))", 2))
+         # Smooth lines instead of the art's dots, which only give the size.
+         (re.compile(r"            let \(sin, cos\) = sway\.sin_cos\(\);\n.*?\n            \}\);\n(?=        \},\n    \)\n    \.w\(rose_size\.width\))", re.S),
+          """            let _ = sway;
+            let color = Hsla { a: smoothstep(reveal / BLOOM_UNTIL), ..rose_base };
+            let (left, top) = (f32::from(bounds.origin.x), f32::from(bounds.origin.y) + bob);
+            paint_dragon(window, left, top, ART.rose_size.1 as f32 * dot, color);
+""", 1),
+         (re.compile(r"            let side = px\(\(dot \* 0\.55\)\.max\(1\.0\)\);\n.*?\n            \}\);\n(?=        \},\n    \)\n    \.w\(px\(width as f32 \* dot\)\))", re.S),
+          """            let _ = dots;
+            let (left, top) = (f32::from(bounds.origin.x), f32::from(bounds.origin.y));
+            paint_dragon(window, left, top, height, color);
+""", 1),
+         ("use gpui_kit::prelude::FluentBuilder as _;\n", dragon + "use gpui_kit::prelude::FluentBuilder as _;\n", 1))
+    edit(root, "crates/app/src/shared/surge.rs",
+         (re.compile(r"        for &\(x, y\) in dots \{\n.*?\n        \}\n", re.S),
+          "        let _ = (dots, side);\n        banner::paint_dragon(window, left, top, height, ink);\n", 1))
     # A new session always shows the dragon alone, whatever banner.json says:
     # that file is the terminal's too. What it grows, it takes from above.
     edit(root, "crates/app/src/features/session/mod.rs",

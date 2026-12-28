@@ -51,6 +51,53 @@ def svg(size, body):
             f'{body}</svg>\n')
 
 
+def rust(rows=51):
+    """DRAGON as the app paints it: smooth curves, a line being a straight one."""
+    shapes = []
+    for d in DRAGON:
+        at, start, curves = None, None, []
+        for command, numbers in re.findall(r"([MCLZ])([^MCLZ]*)", d):
+            values = [float(n) for n in re.findall(r"-?[\d.]+", numbers)]
+            if command == "M":
+                start = at = values
+            elif command == "L":
+                curves.append([*at, *values, *values])
+                at = values
+            elif command == "C":
+                curves.append(values)
+                at = values[-2:]
+        lines = "".join(f"            [{', '.join(f'{v:.1f}' for v in c)}],\n" for c in curves)
+        shapes.append(f"    (\n        [{start[0]:.1f}, {start[1]:.1f}],\n        &[\n{lines}        ],\n    ),\n")
+    unit = HIGH / (rows * 4 - 2)
+    return f'''/// The dragon's outline: where each shape starts, and its curves (two control
+/// points and the end). Written by wahh-shell's scripts/icons.py.
+#[allow(clippy::type_complexity)]
+const DRAGON: &[([f32; 2], &[[f32; 6]])] = &[
+{"".join(shapes)}];
+/// The corner and the height of the box around it, as `ROSE` leaves it.
+const DRAGON_BOX: (f32, f32, f32) = ({LEFT - unit / 2:.3f}, {TOP - unit / 2:.3f}, {rows * 4 * unit:.3f});
+
+/// The dragon in one smooth line, `height` px tall, its box's corner at `left`, `top`.
+pub fn paint_dragon(window: &mut Window, left: f32, top: f32, height: f32, color: Hsla) {{
+    let (x0, y0, high) = DRAGON_BOX;
+    let k = height / high;
+    let at = |x: f32, y: f32| point(px(left + (x - x0) * k), px(top + (y - y0) * k));
+    let mut line = PathBuilder::stroke(px((6.5 * k).max(1.0)));
+    for (start, curves) in DRAGON {{
+        line.move_to(at(start[0], start[1]));
+        for c in *curves {{
+            line.cubic_bezier_to(at(c[4], c[5]), at(c[0], c[1]), at(c[2], c[3]));
+        }}
+        line.close();
+    }}
+    if let Ok(line) = line.build() {{
+        window.paint_path(line, color);
+    }}
+}}
+
+'''
+
+
 def polygons():
     """DRAGON's curves as short lines."""
     for d in DRAGON:
@@ -174,6 +221,7 @@ def main():
     rose, shade = braille()
     banner = {"ROSE": rose, "ROSE_SHADE": shade, "TEXT_LOGO": wordmark("wahh-shell")}
     (ROOT / "theme/banner.json").write_text(json.dumps(banner, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (ROOT / "theme/dragon.rs").write_text(rust(), encoding="utf-8")
     print("\n".join(banner["ROSE"] + banner["TEXT_LOGO"]))
 
 
