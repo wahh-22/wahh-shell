@@ -33,3 +33,4 @@ Personal, self-updating build of gentle-shell-gpui: patches only, public repo.
 - L8: "por ultimo es posible quitar esos botones? [Image #1]" (the window's traffic lights)
 - L9: "de vez en cuando aparece aun los botones [Image #1]". Moving them off the window was not enough: macOS put them back after focus and size changes (reproduced, 3 of 30 captures). The native title bar is now hidden (0 of 60).
 - L10: "crea un bot de gentle-shell-descktop que haga eso" (check for official releases, as GitHub had not fired the schedule once in 5.5 h). Bot "Actualizar wahh-shell", daily at 09:00, runs scripts/update.sh; tried once: CURRENT v0.1.40.
+- L11: "aun no veo bots creados" (the app lists bots only when it connects) and "si no hay actualizacion que quede silencioso": the daily check closes its own session when there is nothing new. Tried with the exact daily text: closed in 5 s, no answer written.

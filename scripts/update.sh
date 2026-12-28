@@ -3,6 +3,8 @@
 # GitHub to build it. For whoever checks from outside GitHub's own schedule.
 #
 #   scripts/update.sh          check, and start the build when one is due
+#   scripts/update.sh --quiet  the same for the app's bot: with nothing new, it
+#                          closes the bot's session instead of answering
 #   scripts/update.sh --wait   wait for the build under way, up to 90 minutes
 #
 # The first word of the last line is the outcome: CURRENT, STARTED, RUNNING,
@@ -42,14 +44,19 @@ if [[ "${1:-}" == --wait ]]; then
   fi
   echo "FAILED $theirs: see https://github.com/$mine/issues and https://github.com/$mine/actions"
   exit 1
-elif [[ $# -gt 0 ]]; then
-  sed -n '2,9p' "$0" >&2
+elif [[ $# -gt 0 && "$1" != --quiet ]]; then
+  sed -n '2,11p' "$0" >&2
   exit 2
 fi
 
 theirs="$(latest "$official")" ours="$(latest "$mine")"
 if [[ "$theirs" == "$ours" ]]; then
   echo "CURRENT $ours"
+  if [[ "${1:-}" == --quiet ]]; then
+    "$(dirname "$0")/bot.py" leave
+    # The server stops this session, this script with it.
+    sleep 15
+  fi
 elif [[ -n "$(active)" ]]; then
   echo "RUNNING $theirs: a build is already under way"
 elif gh issue list -R "$mine" --state open --limit 200 --json title --jq '.[].title' | grep -qxF "$theirs could not be built"; then
