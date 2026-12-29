@@ -24,6 +24,12 @@ The updater only compares versions. A change of ours alone doesn't show as an up
 
 GitHub may skip its own schedule for a long time. [`scripts/update.sh`](scripts/update.sh) does the same check from a computer signed in with `gh`: a bot of the app, made by [`scripts/bot.py`](scripts/bot.py), runs it every day and says nothing when nothing is new.
 
+## Permissions that last
+
+macOS ties screen recording, accessibility and the microphone to an app's signature. Every version is signed with the same self-made certificate ([`scripts/sign.sh`](scripts/sign.sh)), so they survive an update. It isn't Apple's: an app downloaded by hand still has to be allowed the first time.
+
+The certificate lives only in this repository's encrypted secrets. [`scripts/certificate.sh`](scripts/certificate.sh) makes it, run once by a person. Replacing it costs the permissions once more.
+
 ## Change something
 
 | What | Where |
