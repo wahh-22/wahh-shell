@@ -8,7 +8,10 @@ const BLUE = '#347AFF';
 const GLYPHS = [...'0123456789ABCDEF'];
 for (let c = 0xFF66; c <= 0xFF9D; c++) GLYPHS.push(String.fromCharCode(c));
 const N = GLYPHS.length;
-const RESIDUE = 40, STUCK = 5, TEARS = 5;
+// How many of each: single glyphs, stuck columns and tears. A phone's page covers
+// most of the background with its own things, so there it is far more crowded.
+// The desktop's window is never this narrow.
+const DESK = [40, 5, 5], PHONE = [150, 18, 10], PHONE_BELOW = 600;
 
 // Neon: a soft halo of the same blue under the glyph, then the glyph itself.
 // `a` fades the whole glyph, so things ease in and out instead of snapping.
@@ -20,6 +23,7 @@ const neon = (g, x, y, ch, cell, size, a) => {
 SCENES['blue-glitch'] = {
   draw(g, t) {
     const W = g.width, H = g.height;
+    const [RESIDUE, STUCK, TEARS] = W < PHONE_BELOW ? PHONE : DESK;
     const CELL = Math.max(19, W / 82), size = CELL * .8, half = CELL / 2;
     const cols = Math.ceil(W / CELL), rows = Math.ceil(H / CELL) + 1;
 
