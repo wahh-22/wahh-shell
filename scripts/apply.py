@@ -207,8 +207,7 @@ def updater(root):
     edit(root, "crates/app/src/features/app_update/mod.rs",
          (f"https://github.com/{OFFICIAL_REPO}/releases", f"https://github.com/{REPO}/releases", 1))
     edit(root, "crates/app/src/features/app_update/network.rs",
-         (f"https://api.github.com/repos/{OFFICIAL_REPO}/releases",
-          f"https://api.github.com/repos/{REPO}/releases", 1))
+         (f'const REPO: &str = "{OFFICIAL_REPO}";', f'const REPO: &str = "{REPO}";', 1))
 
 
 def icons(root):
